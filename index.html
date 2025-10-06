@@ -1,0 +1,63 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Heaven Girl Game</title>
+<style>
+  body { margin: 0; overflow: hidden; background: #0a0a0f; }
+  canvas { display: block; background: url('3/پس زمینه 1.png') repeat-x; background-size: cover; }
+  #muteBtn {
+    position: fixed; top: 10px; right: 10px; z-index: 10;
+    background: #fff; border: none; border-radius: 8px;
+    font-size: 14px; padding: 5px 10px; cursor: pointer;
+  }
+  #score {
+    position: fixed; top: 10px; left: 10px; color: #fff; font-family: monospace;
+    font-size: 16px; text-shadow: 0 0 5px #0ff;
+  }
+</style>
+</head>
+<body>
+<button id="muteBtn">🔊</button>
+<div id="score">Score: 0 | High: 0</div>
+<canvas id="game"></canvas>
+<script>
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+canvas.width = innerWidth; canvas.height = innerHeight;
+let mute = false;
+const btn = document.getElementById('muteBtn');
+btn.onclick = () => { mute = !mute; btn.textContent = mute ? '🔈' : '🔊'; };
+let score = 0; let high = localStorage.getItem('highscore') || 0;
+const scoreDiv = document.getElementById('score');
+let bgX = 0, rain = [];
+let char = new Image(); char.src = '1/راه رفتن به راست.gif';
+let angel = new Image(); angel.src = '4/وایسادن به راست.gif';
+let bg = new Image(); bg.src = '3/پس زمینه 1.png';
+let over = false; let reached = false;
+function playSound(file) { if(mute) return; new Audio(file).play(); }
+function loop(){
+  if(over) return;
+  bgX -= 2; if(bgX <= -canvas.width) bgX = 0;
+  ctx.drawImage(bg, bgX, 0, canvas.width, canvas.height);
+  ctx.drawImage(bg, bgX + canvas.width, 0, canvas.width, canvas.height);
+  // rain
+  if(rain.length < 100) rain.push({x:Math.random()*canvas.width,y:Math.random()*canvas.height});
+  ctx.fillStyle = 'rgba(200,200,255,0.4)';
+  rain.forEach(r => { r.y += 5; ctx.fillRect(r.x, r.y, 2, 10); if(r.y>canvas.height) r.y=0; });
+  // char
+  ctx.drawImage(char, 200, canvas.height-150, 100, 100);
+  // angel
+  if(!reached) ctx.drawImage(angel, canvas.width-200, canvas.height-160, 100, 100);
+  // score
+  scoreDiv.textContent = `Score: ${score} | High: ${high}`;
+  // lightning
+  if(Math.random()<0.002){ ctx.fillStyle='rgba(255,255,255,0.7)'; ctx.fillRect(0,0,canvas.width,canvas.height); playSound('2/رعد و برق 1.mp3'); }
+  requestAnimationFrame(loop);
+}
+loop();
+</script>
+</body>
+</html>
